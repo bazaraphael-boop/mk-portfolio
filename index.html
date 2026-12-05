@@ -378,9 +378,19 @@ footer{padding:clamp(56px,7vw,96px) 0 32px}
     const w = g.getBoundingClientRect().width;
     p.style.fontSize = Math.floor(100 * avail / w * 0.995) + 'px';
   };
-  const ro = new ResizeObserver(fit); ro.observe(document.body);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  fit();
+  let lastW = 0, queued = false;
+  const refit = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const w = g.parentElement.clientWidth;
+      if (w !== lastW) { lastW = w; fit(); }
+    });
+  };
+  addEventListener('resize', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; refit(); });
+  lastW = g.parentElement.clientWidth; fit();
 }
 </script>
 </body>
